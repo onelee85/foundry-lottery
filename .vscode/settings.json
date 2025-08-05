@@ -3,5 +3,7 @@
     "@chainlink/contracts/=lib/chainlink-brownie-contracts/contracts/"
   ],
   "solidity.packageDefaultDependenciesDirectory": "lib",
-  "solidity.compileUsingRemoteVersion": "v0.8.19+commit.7dd6d404"
+  "solidity.compileUsingRemoteVersion": "v0.8.19+commit.7dd6d404",
+  "trae.tab.enableRename": false,
+  "trae.tab.enableAutoImport": false
 }

@@ -58,10 +58,12 @@ contract Raffle is VRFConsumerBaseV2Plus {
     address payable[] private s_players;
     uint256 private s_lastTime;
     RaffleState private s_state;
+    address private s_recentWinner;
 
     /** events */
     event RaffleEntered(address indexed player, uint256 amount);
     event WinnerPicked(address indexed winner);
+    event RequestRaffleWinner(uint256 indexed requestId);
 
     constructor(
         uint256 _entranceFee,
@@ -129,7 +131,8 @@ contract Raffle is VRFConsumerBaseV2Plus {
                     VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
                 )
             });
-        s_vrfCoordinator.requestRandomWords(request);
+        uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
+        emit RequestRaffleWinner(requestId);
     }
 
     function fulfillRandomWords(
@@ -140,6 +143,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
         uint256 winnerIndex = randomWords[0] % s_players.length;
         address payable winner = s_players[winnerIndex];
 
+        s_recentWinner = winner;
         s_state = RaffleState.OPEN;
         s_players = new address payable[](0);
         s_lastTime = block.timestamp;
@@ -157,5 +161,17 @@ contract Raffle is VRFConsumerBaseV2Plus {
 
     function getState() external view returns (RaffleState) {
         return s_state;
+    }
+
+    function getPlayer(uint256 index) external view returns (address) {
+        return s_players[index];
+    }
+
+    function getLastTime() external view returns (uint256) {
+        return s_lastTime;
+    }
+
+    function getRecentWinner() external view returns (address) {
+        return s_recentWinner;
     }
 }
